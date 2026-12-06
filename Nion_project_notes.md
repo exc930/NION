@@ -7,6 +7,11 @@
 - Files in the repo root: `index.html`, `sw.js`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` (plus `manifest.webmanifest`, which hasn't changed).
 - Every update bumps the version inside `sw.js` (current: **md-2026-11-19-27**) so phones pick up the change.
 
+## IMPORTANT for any chat that changes Nion
+- **Always start from the newest files on GitHub** (exc930/NION, main branch), never from an older copy saved in a chat. Nion is worked on in several chats; building from an old copy wipes out work done elsewhere. (On Dec 4 a zip built from a Nov 19 copy replaced the Nov 27 version, undoing the game look and the theme-unlock challenges. It was fixed on Dec 5 by rebuilding on the Nov 27 files.)
+- Before sending a zip, check that the new index.html still contains the latest features (bottom tab bar, theme unlock challenges, etc.).
+- Current version after the Dec 5 fix: **md-2026-12-05-57** (the Nov 27 version + the Dec 4 question-style changes).
+
 ## Rules
 - Never use or repeat the school (Cengage) username/password; never log in as the user.
 - The API key and passcode are never put in backups, never synced, never copied.
