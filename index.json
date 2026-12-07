@@ -80,6 +80,15 @@
    "count": 7760,
    "desc": "Potter & Perry, 12th ed. · Ch 1–50",
    "auto": true
+  },
+  {
+   "id": "ati",
+   "name": "ATI",
+   "file": "ati.json",
+   "version": 1,
+   "count": 187,
+   "desc": "Nursing Math Basics · Medical Terminology · Anatomy & Physiology",
+   "auto": true
   }
  ]
 }

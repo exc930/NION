@@ -4721,12 +4721,13 @@ function setSyncSt(p) { lsSetRaw("md-sync", { ...syncSt(), ...p }); }
 const signedIn = () => { const s = syncSt(); const c = syncCfg(); return !!(c.url && c.key && s.access && s.uid); };
 function markChanged(k) {
   if (syncApplying || !syncable(k)) return;
+  if (k === "md-subjects" && localStorage.getItem("md-booted-fresh")) return; // a new copy's all-archived list never outranks an account's list
   const mt = lsGetRaw("md-mt") || {}; mt[k] = Date.now(); lsSetRaw("md-mt", mt); scheduleSync();
 }
 function markPacks(sid) { if (syncApplying) return; const m = lsGetRaw("md-mtp") || {}; m[sid] = Date.now(); lsSetRaw("md-mtp", m); scheduleSync(); }
 function markAllChanged() {
   const mt = lsGetRaw("md-mt") || {}; const now = Date.now();
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (syncable(k)) mt[k] = now; }
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (syncable(k) && !(k === "md-subjects" && localStorage.getItem("md-booted-fresh"))) mt[k] = now; }
   lsSetRaw("md-mt", mt); const m = lsGetRaw("md-mtp") || {}; for (const sid of Object.keys(subjects)) m[sid] = now; lsSetRaw("md-mtp", m); scheduleSync();
 }
 function tombstone(sid) { const t = lsGet("md-tomb", {}); t[sid] = Date.now(); lsSet("md-tomb", t); }
@@ -4823,6 +4824,7 @@ function localDoc() {
 }
 async function applyDoc(doc) {
   const changed = [];
+  try { localStorage.removeItem("md-booted-fresh"); } catch (e) {}
   syncApplying = true;
   try {
     const mt = lsGetRaw("md-mt") || {};
@@ -5257,7 +5259,7 @@ async function openSubject(sid) {
   H = lsGet("md-h-" + sid, []);
 }
 function persist() { if (SID && S) lsSet("md-p-" + SID, S); }
-function saveSubject(sid, data) { subjects[sid] = data; cacheSubjects(); }
+function saveSubject(sid, data) { try { localStorage.removeItem("md-booted-fresh"); } catch (e) {} subjects[sid] = data; cacheSubjects(); }
 const st = (id) => S.it[id];
 const active = (id) => { const it = ITEMS.get(id); return it && !S.off.includes(it.sec) && !(st(id) && st(id).m) && !S.skip.includes(id) && itemOK(it); };
 function counts(sec) {
@@ -8872,6 +8874,7 @@ function renderIntro(card) {
 }
 function hintFor(c, probe) {
   const item = ITEMS.get(c.id), q = c.q;
+  if (q.fmt === "type" && ((item && item.tyo) || !/[A-Za-z]/.test(String(q.blanks[0][0])))) return (item && item.hint) || "Work it out one step at a time, then check the units.";
   if (q.fmt === "type") { const a = String(q.blanks[0][0]); const n = a.replace(/[^A-Za-z]/g, "").length; return `${item && item.hty ? item.hty + " · " : ""}Starts with “${a.replace(/^[^A-Za-z]+/, "").slice(0, n > 7 ? 2 : 1)}” · ${n} letters`; }
   if (q.fmt === "ord") return `It starts with “${q.items[0]}.”`;
   if (q.fmt === "match") return `“${q.pairs[0][0]}” goes with “${q.pairs[0][1]}.”`;
@@ -10540,6 +10543,10 @@ async function boot() {
   await loadLibrary();
   if (!lsGet("md-booted", false) && library) {
     for (const e of library.filter((x) => x.auto)) { try { await installDeck(await fetchDeck(e)); } catch (err) {} }
+    // New users start with every subject archived (user, Dec 7): they unarchive the ones they want, so Home isn't cluttered.
+    for (const sid of Object.keys(subjects)) subjects[sid] = { ...subjects[sid], archived: true };
+    try { localStorage.setItem("md-booted-fresh", "1"); } catch (e) {}
+    cacheSubjects(); { const mt = lsGetRaw("md-mt") || {}; mt["md-subjects"] = 1; lsSetRaw("md-mt", mt); }
     lsSet("md-booted", true); lsSet("md-autoseen", library.filter((x) => x.auto).map((x) => x.id));
   } else if (library) {
     let seen = lsGet("md-autoseen", null);
