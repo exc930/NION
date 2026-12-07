@@ -11,6 +11,25 @@
 - **Always start from the newest files on GitHub** (exc930/NION, main branch), never from an older copy saved in a chat. Nion is worked on in several chats; building from an old copy wipes out work done elsewhere. (On Dec 4 a zip built from a Nov 19 copy replaced the Nov 27 version, undoing the game look and the theme-unlock challenges. It was fixed on Dec 5 by rebuilding on the Nov 27 files.)
 - Before sending a zip, check that the new index.html still contains the latest features (bottom tab bar, theme unlock challenges, etc.).
 - Current version after the Dec 5 fix: **md-2026-12-05-57** (the Nov 27 version + the Dec 4 question-style changes).
+- Dec 7 zip: **md-2026-12-07-58** = md-2026-12-05-57 + ATI subject + Hint fix + new users start with all subjects archived.
+- Dec 7 second zip: **md-2026-12-07-59** = md-2026-12-07-58 (on GitHub) + these look changes:
+  - Bottom tab bar sits lower, just above the iPhone's home line (all themes).
+  - Rainy Night: no flat band under the status bar at the top of Home; the dark strip fades into the room like after scrolling.
+  - Rainy Night window cat: the user's own brown tabby drawing (7 poses, fluffy ringed tail), whiskers removed, tail moves about half as fast (loop ~21 s).
+  - Rainy Night black cat on the bed: yellow eyes, inner ear darker mid grey.
+
+## ATI subject (Dec 7, 2026; uploaded to GitHub as md-2026-12-07-58)
+- New library subject **ATI** (`ati.json`, id `ati`, auto-installs on every copy of Nion). Success Skills was removed at the user's request.
+- **Nursing Math Basics** (from the user's ATI screenshots and example questions; the user's questions are kept word for word, each with 2 new-number versions):
+  - Medication administration & client teaching (10 rights, teaching domains, IV-fluid step order)
+  - Fractions, Decimals (typed only)
+  - Calculation methods (Desired ÷ Have × Quantity, ratio-proportion, ATI rounding rules: under 1 → hundredth, over 1 → tenth; practice drug labels drawn by Claude: `ati-label-furosemide.png`, `ati-label-amoxicillin.png`)
+  - Measurement conversions (fraction/decimal/percent/ratio; percents typed as just the number or with %, ratios with a colon)
+  - Metric & time conversions (metric prefixes, household measures, length, weight, °F/°C, 24-hour time)
+- **Medical Terminology** and **Anatomy & Physiology**: original questions (30 each) until the user sends ATI material.
+- App fix in the same update: the Hint on typed math questions showed "Starts with "" · 0 letters"; it now shows the question's own tip.
+- **New users start with every subject archived** (Dec 7): the first time a copy of Nion opens, all library subjects are installed but archived; Home shows "Archived" and the user taps Unarchive on the ones they want. Existing copies aren't affected (new library subjects like ATI still appear for them). A brand-new copy's all-archived list never overrides an existing account's subject list when it signs in.
+- Builder scripts (Claude's workspace): ati_build → ati_fix → ati_math → ati_calc → ati_conv → ati_metric.
 
 ## Rules
 - Never use or repeat the school (Cengage) username/password; never log in as the user.
