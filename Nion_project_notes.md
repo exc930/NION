@@ -12,10 +12,10 @@
 - Before sending a zip, check that the new index.html still contains the latest features (bottom tab bar, theme unlock challenges, etc.).
 - Current version after the Dec 5 fix: **md-2026-12-05-57** (the Nov 27 version + the Dec 4 question-style changes).
 - Dec 7 zip: **md-2026-12-07-58** = md-2026-12-05-57 + ATI subject + Hint fix + new users start with all subjects archived.
-- Dec 7 second zip: **md-2026-12-07-59** = md-2026-12-07-58 (on GitHub) + these look changes:
+- Dec 7 second zip: **md-2026-12-07-60** (59 was replaced) = md-2026-12-07-58 (on GitHub) + these look changes:
   - Bottom tab bar sits lower, just above the iPhone's home line (all themes).
   - Rainy Night: no flat band under the status bar at the top of Home; the dark strip fades into the room like after scrolling.
-  - Rainy Night window cat: the user's own brown tabby drawing (7 poses, fluffy ringed tail), whiskers removed, tail moves about half as fast (loop ~21 s).
+  - Rainy Night window cat: the user's own brown tabby drawing (7 poses, fluffy ringed tail), whiskers removed, tail at its original speed (a slower tail was tried and undone).
   - Rainy Night black cat on the bed: yellow eyes, inner ear darker mid grey.
 
 ## ATI subject (Dec 7, 2026; uploaded to GitHub as md-2026-12-07-58)
