@@ -12,8 +12,13 @@
 - Before sending a zip, check that the new index.html still contains the latest features (bottom tab bar, theme unlock challenges, etc.).
 - Current version after the Dec 5 fix: **md-2026-12-05-57** (the Nov 27 version + the Dec 4 question-style changes).
 - Dec 7 zip: **md-2026-12-07-58** = md-2026-12-05-57 + ATI subject + Hint fix + new users start with all subjects archived.
+- Dec 7 second zip: **md-2026-12-07-60** (59 was replaced) = md-2026-12-07-58 (on GitHub) + these look changes:
+  - Bottom tab bar sits lower, just above the iPhone's home line (all themes).
+  - Rainy Night: no flat band under the status bar at the top of Home; the dark strip fades into the room like after scrolling.
+  - Rainy Night window cat: the user's own brown tabby drawing (7 poses, fluffy ringed tail), whiskers removed, tail at its original speed (a slower tail was tried and undone).
+  - Rainy Night black cat on the bed: yellow eyes, inner ear darker mid grey.
 
-## ATI subject (Dec 7, 2026; zipped as md-2026-12-07-58)
+## ATI subject (Dec 7, 2026; uploaded to GitHub as md-2026-12-07-58)
 - New library subject **ATI** (`ati.json`, id `ati`, auto-installs on every copy of Nion). Success Skills was removed at the user's request.
 - **Nursing Math Basics** (from the user's ATI screenshots and example questions; the user's questions are kept word for word, each with 2 new-number versions):
   - Medication administration & client teaching (10 rights, teaching domains, IV-fluid step order)
@@ -21,7 +26,13 @@
   - Calculation methods (Desired ÷ Have × Quantity, ratio-proportion, ATI rounding rules: under 1 → hundredth, over 1 → tenth; practice drug labels drawn by Claude: `ati-label-furosemide.png`, `ati-label-amoxicillin.png`)
   - Measurement conversions (fraction/decimal/percent/ratio; percents typed as just the number or with %, ratios with a colon)
   - Metric & time conversions (metric prefixes, household measures, length, weight, °F/°C, 24-hour time)
-- **Medical Terminology** and **Anatomy & Physiology**: original questions (30 each) until the user sends ATI material.
+- **Medical Terminology** (ATI deck version 2, Dec 7): rebuilt from the user's ATI material (182 questions), replacing the 30 placeholders:
+  - Safe abbreviations & tall man lettering (Joint Commission "Do Not Use" list, ISMP error-prone abbreviations, tall man pairs)
+  - Word parts & roots, Prefixes, Suffixes, Medication abbreviations (every part from the user's tables: multiple choice, a reverse version, then typed)
+  - The user's own quiz questions are word for word; in the MSO₄ question the stem shows "> 6" so ATI's rationale makes sense.
+- **Medical Terminology word lists** (group added Dec 7, still deck version 2): every other entry from the user's ATI lists (Word Roots, Prefixes, Suffixes, Abbreviations and Their Meanings PDFs), about 1,000 questions in 7 topics (roots A–L, M–Z, more prefixes, more suffixes, abbreviations A–F, G–O, P–Z). Entries already taught in the Medical Terminology topics are skipped. Error-prone ones (U, IU, hs, D/C, SC/SQ, MS) carry a safety note. 13 more of the user's ATI questions were added to the Medical Terminology topics. Whole ATI subject: 1,353 questions.
+- **Medical Terminology practice topics** (ATI deck version 3, Dec 8): 294 more questions in 8 "Practice:" topics (Do Not Use & error-prone, root words, prefixes for degree / size / position, suffixes for condition of / pertaining to / diagnoses & procedures). They are the "Weak spot study" matching + multiple-choice sets and the "Med term practice" order-checking and multiple-choice questions, all from the user's ATI tables, with a reason for every wrong choice. Whole ATI subject: 1,647 questions.
+- **Anatomy & Physiology**: original questions (30) until the user sends ATI material.
 - App fix in the same update: the Hint on typed math questions showed "Starts with "" · 0 letters"; it now shows the question's own tip.
 - **New users start with every subject archived** (Dec 7): the first time a copy of Nion opens, all library subjects are installed but archived; Home shows "Archived" and the user taps Unarchive on the ones they want. Existing copies aren't affected (new library subjects like ATI still appear for them). A brand-new copy's all-archived list never overrides an existing account's subject list when it signs in.
 - Builder scripts (Claude's workspace): ati_build → ati_fix → ati_math → ati_calc → ati_conv → ati_metric.
