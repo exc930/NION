@@ -85,9 +85,9 @@
    "id": "ati",
    "name": "ATI",
    "file": "ati.json",
-   "version": 1,
-   "count": 187,
-   "desc": "Nursing Math Basics · Medical Terminology · Anatomy & Physiology",
+   "version": 2,
+   "count": 1353,
+   "desc": "Nursing Math Basics · Medical Terminology · Word lists · Anatomy & Physiology",
    "auto": true
   }
  ]

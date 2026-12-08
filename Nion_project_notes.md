@@ -26,7 +26,12 @@
   - Calculation methods (Desired ÷ Have × Quantity, ratio-proportion, ATI rounding rules: under 1 → hundredth, over 1 → tenth; practice drug labels drawn by Claude: `ati-label-furosemide.png`, `ati-label-amoxicillin.png`)
   - Measurement conversions (fraction/decimal/percent/ratio; percents typed as just the number or with %, ratios with a colon)
   - Metric & time conversions (metric prefixes, household measures, length, weight, °F/°C, 24-hour time)
-- **Medical Terminology** and **Anatomy & Physiology**: original questions (30 each) until the user sends ATI material.
+- **Medical Terminology** (ATI deck version 2, Dec 7): rebuilt from the user's ATI material (182 questions), replacing the 30 placeholders:
+  - Safe abbreviations & tall man lettering (Joint Commission "Do Not Use" list, ISMP error-prone abbreviations, tall man pairs)
+  - Word parts & roots, Prefixes, Suffixes, Medication abbreviations (every part from the user's tables: multiple choice, a reverse version, then typed)
+  - The user's own quiz questions are word for word; in the MSO₄ question the stem shows "> 6" so ATI's rationale makes sense.
+- **Medical Terminology word lists** (group added Dec 7, still deck version 2): every other entry from the user's ATI lists (Word Roots, Prefixes, Suffixes, Abbreviations and Their Meanings PDFs), about 1,000 questions in 7 topics (roots A–L, M–Z, more prefixes, more suffixes, abbreviations A–F, G–O, P–Z). Entries already taught in the Medical Terminology topics are skipped. Error-prone ones (U, IU, hs, D/C, SC/SQ, MS) carry a safety note. 13 more of the user's ATI questions were added to the Medical Terminology topics. Whole ATI subject: 1,353 questions.
+- **Anatomy & Physiology**: original questions (30) until the user sends ATI material.
 - App fix in the same update: the Hint on typed math questions showed "Starts with "" · 0 letters"; it now shows the question's own tip.
 - **New users start with every subject archived** (Dec 7): the first time a copy of Nion opens, all library subjects are installed but archived; Home shows "Archived" and the user taps Unarchive on the ones they want. Existing copies aren't affected (new library subjects like ATI still appear for them). A brand-new copy's all-archived list never overrides an existing account's subject list when it signs in.
 - Builder scripts (Claude's workspace): ati_build → ati_fix → ati_math → ati_calc → ati_conv → ati_metric.
