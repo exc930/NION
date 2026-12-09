@@ -5597,9 +5597,9 @@ showLock();
 // ================= SETTINGS =================
 let settingsOpen = null, profileEdit = false;
 const LEARN = [
-  ["study", "Study sessions", [
-    "Choose how many cards to study with the slider on a subject's page. \"Continue studying\" brings back cards that are due for review first, then adds new ones. \"Study new questions\" uses only cards you haven't seen. If you leave in the middle, \"Continue studying\" picks up where you stopped.",
-    "Everything happens in one session. Each card keeps coming back, a few questions apart and asked a different way each time, until you get it right 3 times in a row. New cards start as multiple choice; after that they're asked from memory when possible: typing the answer, putting parts in order, or matching.",
+  ["study", "Ways to study", [
+    "On a subject's page, choose how many cards with the slider, then how to study. \"Continue studying\" picks up wherever you left off: in the middle of a set, or with the next set of the way you studied last. \"One at a time\" asks each question once. \"Three in a row\" keeps a card coming back until you get it right 3 times in a row; cards due for review come first, then new ones. \"Go through all\" asks every checked question once.",
+    "In Three in a row, everything happens in one session. Each card keeps coming back, a few questions apart and asked a different way each time, until you get it right 3 times in a row. New cards start as multiple choice; after that they're asked from memory when possible: typing the answer, putting parts in order, or matching.",
     "A miss empties the circles and the card comes back sooner. Using a hint doesn't fill a circle."]],
   ["mastery", "Mastery and spaced review", [
     "A card is mastered when all 3 circles are filled: right 3 times in a row without a hint.",
@@ -5609,6 +5609,9 @@ const LEARN = [
     "Hint gives a clue: an example word, how a name ends, the first letters of a typed answer, or two wrong choices crossed out. Using a hint is fine, but that card won't count toward mastery this time.",
     "Reveal shows the answer. It counts as a miss, so the card comes back.",
     "After a miss you can tap \"Why?\" for a short reasoning check, or tap \"Next question\" to skip it. It doesn't change your progress."]],
+  ["one", "One at a time", [
+    "Asks each question once, in sets the size of Cards per session. Nothing repeats, there's no 3 in a row, and the mastery circles are hidden. At the end of a set you can review just the ones you missed, then go on to the next set.",
+    "Each new set picks up where the last one stopped, until you've covered every checked question; then a new round starts in a new order. Your answers still count toward your progress and weak spots."]],
   ["pass", "Go through all", [
     "Asks every question in the checked subsections once, in random order, with the answer after each. Misses don't repeat; at the end you can go back over just the ones you missed. It doesn't change your mastery."]],
   ["quiz", "Quiz me", [
@@ -7493,8 +7496,9 @@ function guardStart(sid, kind, startNew, newLabel) {
 // Study: an unfinished study session continues; anything else unfinished asks first.
 async function homeStudy(sid) {
   const R = liveRun(lsGet("md-p-" + sid, null));
-  if (R && R.study) { resumeRun(sid); return; }
-  guardStart(sid, "run", async () => { await openSubject(sid); startStudy(sid, false, "mix"); }, "Start a study session");
+  if (R) { resumeRun(sid); return; }
+  await openSubject(sid); const k = prefs().lm;
+  if (k === "one") startChunk(sid); else if (k === "all") startRun(sid, null); else startStudy(sid, false, "mix");
 }
 function openSubjectPicker() {
   const ids = Object.keys(subjects).filter((x) => !subjects[x].archived && inCourse(x)).sort((a, b) => (subjects[a].order || 0) - (subjects[b].order || 0));
@@ -8000,7 +8004,6 @@ async function renderSubject() {
   sum.append(bar, stx);
   if (c.t) sum.append(studyPanel(sid));
   else { const g = btn("btn big", "+ Add material", () => go({ v: "import", sid })); g.id = "studybtn"; sum.append(g); }
-  if (c.t) sum.append(runPanel(sid, s, studyable));
   { const sp = c.t ? starPanel(sid, s) : null; if (sp) sum.append(sp); }
   { const wp = c.t ? weakPanel(sid) : null; if (wp) sum.append(wp); }
   if (S.off.length && c.t) sum.append(el("p", "small muted", `Studying ${s.sections.length - S.off.filter((x) => s.sections.some((y) => y.id === x)).length} of ${s.sections.length} subsections.`));
@@ -8199,9 +8202,48 @@ function runShellHead(m) {
   else { add("var(--accent)", "Done", `${done}/${n}`); add("var(--warn)", "Missed", bad); add(null, "Accuracy", done ? Math.round(R.ok / done * 100) + "%" : "–"); }
   m.append(bar, hd);
 }
+// ================= One at a time: each question once, in sets of N, no 3-in-a-row; review the missed ones at the end =================
+// S.chunk = { order, done }: a shuffled order of the checked questions and the ones already covered in this round.
+function chunkOrder() {
+  const pool = quizPool(null); const inPool = new Set(pool);
+  const C = S.chunk && Array.isArray(S.chunk.order) ? S.chunk : { order: [], done: [] };
+  const order = C.order.filter((id) => inPool.has(id)); const have = new Set(order);
+  order.push(...shuffle(pool.filter((id) => !have.has(id))));
+  S.chunk = { order, done: (C.done || []).filter((id) => inPool.has(id)) }; return S.chunk;
+}
+function chunkPlan(n) {
+  const C = chunkOrder(); const dn = new Set(C.done); n = n || studyCount();
+  let left = C.order.filter((id) => !dn.has(id)); const fresh = !left.length;
+  if (fresh) left = C.order.slice();
+  return { ids: left.slice(0, n), left: left.length, total: C.order.length, fresh };
+}
+function startChunk(sid, n) {
+  const p = chunkPlan(n);
+  if (!p.ids.length) { toast("No questions to study yet."); return; }
+  if (p.fresh) { S.chunk.order = shuffle(S.chunk.order); S.chunk.done = []; p.ids = S.chunk.order.slice(0, p.ids.length); }
+  S.chunk.done.push(...p.ids);
+  S.run = { ids: p.ids.slice(), i: 0, ok: 0, miss: [], sec: null, missed: false, label: "One at a time", chunk: 1, pool: p.ids.slice(), at: Date.now() };
+  persist(); cur = null; go({ v: "study", sid, run: 1 });
+}
+function startChunkReview(sid, ids) {
+  S.run = { ids: shuffle(ids), i: 0, ok: 0, miss: [], sec: null, missed: true, label: "Review missed", chunk: 2, pool: ids.slice(), at: Date.now() };
+  persist(); cur = null; go({ v: "study", sid, run: 1 });
+}
+function chunkFinished(card) {
+  const R = S.run; const n = R.ids.length, miss = [...new Set(R.miss)], bad = miss.length; const d = el("div", "done");
+  const cp = chunkPlan(studyCount());
+  d.append(el("h2", null, R.chunk === 2 ? "Review done" : `You finished ${n} question${n === 1 ? "" : "s"}`),
+    el("p", "note", `${R.ok} right, ${bad} missed (${n ? Math.round(R.ok / n * 100) : 0}%). ` + (cp.fresh ? "You've gone through every checked question once." : `${cp.left} question${cp.left === 1 ? "" : "s"} left in this round.`)));
+  if (bad) d.append(btn("btn", `Review the ${bad} you missed`, () => startChunkReview(SID, miss)));
+  if (cp.ids.length) d.append(btn(bad ? "btn ghost" : "btn", cp.fresh ? `Start a new round · ${cp.ids.length} questions` : `Next ${cp.ids.length} questions`, () => startChunk(SID)));
+  d.append(btn("btn ghost", "Back to subject", () => go({ v: "subject", sid: SID })));
+  { const bc = buddyCheer(bad ? (R.ok / Math.max(1, n) >= 0.8 ? buddyLine("done") : "Good effort! Let's go over the ones you missed.") : "Perfect set! Every single one right."); if (bc) d.prepend(bc); }
+  card.append(navRow(), d);
+}
 function runFinished(card) {
   if (!S.run.chimed) { S.run.chimed = 1; persist(); playSound("done"); }
   if (S.run.study) return studyFinished(card);
+  if (S.run.chunk) return chunkFinished(card);
   const R = S.run; const n = R.ids.length, bad = R.miss.length; const d = el("div", "done");
   d.append(el("h2", null, `You went through all ${n} questions`),
     el("p", "note", `${R.ok} right, ${bad} missed (${n ? Math.round(R.ok / n * 100) : 0}%). ${runScope(R)}.`));
@@ -8214,8 +8256,8 @@ function runFinished(card) {
 function runPanel(sid, s, studyable) {
   const box = el("div", "runbox"); const R = S.run; const pool = quizPool(null).length;
   if (R && !R.study && !runDone(R) && R.ids.length) {
-    box.append(el("p", "small muted", `Going through all: ${Math.min(R.i, R.ids.length)} of ${R.ids.length} done · ${runScope(R)}.`));
-    const r = el("div", "row"); r.append(btn("btn ghost", "Continue going through all", () => { cur = null; go({ v: "study", sid, run: 1 }); }), btn("btn ghost small", "Start a new pass", () => startRun(sid, null))); box.append(r);
+    box.append(el("p", "small muted", `${R.chunk ? R.label : "Going through all"}: ${Math.min(R.i, R.ids.length)} of ${R.ids.length} done${R.chunk ? "" : ` · ${runScope(R)}`}.`));
+    const r = el("div", "row"); r.append(btn("btn ghost", R.chunk ? "Continue this set" : "Continue going through all", () => { cur = null; go({ v: "study", sid, run: 1 }); }), btn("btn ghost small", "Start a new pass", () => startRun(sid, null))); box.append(r);
   } else {
     const b = btn("btn ghost big", `Go through all · ${pool} question${pool === 1 ? "" : "s"}, no repeats`, () => startRun(sid, null)); b.id = "runall"; b.disabled = !pool; box.append(b);
     if (R && !R.study && runDone(R) && R.ids.length) {
@@ -8896,25 +8938,33 @@ function useHint() {
   renderCur();
 }
 function studyPanel(sid) {
-  const box = el("div", "studybox"); const R = S.run; const live = !!(R && R.study && R.seen && !runDone(R) && R.ids.length);
+  const box = el("div", "studybox"); const R = S.run;
+  const live = !!(R && Array.isArray(R.ids) && R.ids.length && !runDone(R) && (!R.study || R.seen));
+  const liveKind = !live ? null : R.study ? "three" : R.chunk ? "one" : "all";
   let n = studyCount();
   const head = el("div", "qzcount"); const val = el("b", "qzval", String(n)); head.append(el("span", "small muted", "Cards per session"), val);
   const sl = el("input"); sl.type = "range"; sl.id = "stn"; sl.className = "qzslider"; sl.min = "5"; sl.max = "50"; sl.step = "5"; sl.value = String(n); sl.setAttribute("aria-label", "Cards per session");
-  const cont = btn("btn big", "", () => { if (live) { cur = null; go({ v: "study", sid, run: 1 }); } else startStudy(sid, false, "mix"); }); cont.id = "studybtn";
-  const nw = btn("btn ghost big", "", () => startStudy(sid, false, "new")); nw.id = "studynew";
-  const note = el("p", "small muted studynote");
+  const MODE = { one: "One at a time", three: "Three in a row", all: "Go through all" };
+  const lastMode = () => (MODE[prefs().lm] ? prefs().lm : "three");
+  const resume = () => { cur = null; go({ v: "study", sid, run: 1 }); };
+  const startMode = (k) => { setPref("lm", k); if (k === "one") startChunk(sid, n); else if (k === "all") startRun(sid, null); else startStudy(sid, false, "mix"); };
+  const pick = (k) => { if (live && liveKind === k) { setPref("lm", k); resume(); return; } if (live) guardStart(sid, "run", () => startMode(k), "Start " + MODE[k].toLowerCase()); else startMode(k); };
+  const cont = btn("btn big", "", () => { if (live) resume(); else startMode(lastMode()); }); cont.id = "studybtn";
+  const one = btn("btn ghost big", "", () => pick("one")); one.id = "studyone";
+  const three = btn("btn ghost big", "", () => pick("three")); three.id = "studythree";
+  const all = btn("btn ghost big", "", () => pick("all")); all.id = "runall";
   const sync = () => {
     val.textContent = String(n); sl.style.setProperty("--p", ((n - 5) / 45 * 100) + "%");
-    const pm = sessionPlan(n), pn = sessionPlan(n, "new"), q = (k) => `${k} card${k === 1 ? "" : "s"}`;
-    cont.textContent = live ? `Continue studying · ${R.ids.length - R.i} left in this session` : pm.ids.length ? `Continue studying · ${q(pm.ids.length)}` : "All caught up";
-    cont.disabled = !live && !pm.ids.length;
-    nw.textContent = pn.ids.length ? `Study new questions · ${q(pn.ids.length)}` : "No new questions left"; nw.disabled = !pn.ids.length;
-    note.textContent = live ? "You're partway through a session. Continue picks it up; studying new questions starts a fresh session instead."
-      : pm.ids.length ? `Continue: ${Math.min(pm.due, n)} due for review first, then new ones. New: only cards you haven't seen. Each session runs in rounds: Round 1 multiple choice, Round 2 from memory (typed, ordering, matching), then a final round for anything you missed.`
-      : nextReviewText();
+    const pm = sessionPlan(n), cp = chunkPlan(n), pool = quizPool(null).length, q = (k) => `${k} card${k === 1 ? "" : "s"}`;
+    const can = { one: cp.ids.length, three: pm.ids.length, all: pool };
+    if (live) { cont.textContent = `Continue studying · ${MODE[liveKind]}, ${R.ids.length - R.i} left`; cont.disabled = false; }
+    else { const k = lastMode(); cont.textContent = `Continue studying · ${MODE[k]}`; cont.disabled = !can[k]; }
+    one.textContent = cp.ids.length ? `One at a time · ${q(cp.ids.length)}` : "One at a time"; one.disabled = !cp.ids.length;
+    three.textContent = pm.ids.length ? `Three in a row · ${q(pm.ids.length)}` : "Three in a row · all caught up"; three.disabled = !pm.ids.length && liveKind !== "three";
+    all.textContent = `Go through all · ${pool} question${pool === 1 ? "" : "s"}`; all.disabled = !pool;
   };
   sl.addEventListener("input", () => { n = +sl.value; sync(); }); sl.addEventListener("change", () => setPref("stc", n));
-  sync(); box.append(head, sl, cont); if (gameOn()) box.append(btn("btn big gameplay", "▶ Play this stage", () => go({ v: "game", sid }))); box.append(nw); return box;
+  sync(); box.append(head, sl, cont); if (gameOn()) box.append(btn("btn big gameplay", "▶ Play this stage", () => go({ v: "game", sid }))); box.append(one, three, all); return box;
 }
 function studyFinished(card) {
   const R = S.run; const d = el("div", "done");
@@ -9641,7 +9691,7 @@ function renderCur() {
   if (cur.why) { renderWhy(card); return; }
   const item = ITEMS.get(cur.id); const q = cur.q; const ix = !q.opts;
   if (ix && !cur.resp) cur.resp = [];
-  card.append(navRow(), metaRow(item, cur.status, q, cur.answered ? (st(cur.id) || {}).c : cur.dots));
+  card.append(navRow(), metaRow(item, cur.status, q, RUNNING() && S.run.chunk ? null : cur.answered ? (st(cur.id) || {}).c : cur.dots));
   if (ix && (q.fmt === "ord" || q.fmt === "match")) q.live = 1;
   const io = ix ? { live: !!q.live, resp: cur.resp, locked: cur.answered, reveal: cur.answered, onChange: (r) => { cur.resp = r; const c = $("check"); if (c) c.disabled = !ready(q, r); }, onEnter: () => { if (ready(q, cur.resp)) submit(); } } : { reveal: cur.answered };
   const list = body(card, q, "", io); const act = el("div", "actions"); act.id = "actions";
