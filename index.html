@@ -4295,6 +4295,19 @@ html:is([data-theme="platform"], [data-theme="maze"], [data-theme="arcade"], [da
 .unlockfx .ullater { width: 100%; height: 50px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .25); background: none; color: #e6e0d2; font: 700 15px var(--f-body); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .sheetwrap .sheet, .unlockfx, .unlockfx .ulpic { transition: none; } }
 </style>
+<style id="mix-css">
+.mixp .mixtot { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 8px; }
+.mixp .mixg { border-top: 1px solid rgba(127, 127, 127, .18); }
+.mixp .mixg > .rowtoggle { width: 100%; padding: 12px 0 10px; }
+.mixp .mixg > .rowtoggle .num { font-variant-numeric: tabular-nums; }
+.mixp .mixbody { padding: 0 0 6px 12px; }
+.mixp .mixrow { padding: 8px 0 4px; }
+.mixp .mixtop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.mixp .mixtop .mixn { font-size: .92rem; }
+.mixp .mixtop .mixv { font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
+.mixp .mixtop .mixv small { opacity: .6; font-weight: 400; }
+.mixp .mixacts { display: grid; gap: 10px; margin-top: 12px; }
+</style>
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div>
@@ -5600,7 +5613,8 @@ const LEARN = [
   ["study", "Ways to study", [
     "On a subject's page, choose how many cards with the slider, then how to study. \"Continue studying\" picks up wherever you left off: in the middle of a set, or with the next set of the way you studied last. \"One at a time\" asks each question once. \"Three in a row\" keeps a card coming back until you get it right 3 times in a row; cards due for review come first, then new ones. \"Go through all\" asks every checked question once.",
     "In Three in a row, everything happens in one session. Each card keeps coming back, a few questions apart and asked a different way each time, until you get it right 3 times in a row. New cards start as multiple choice; after that they're asked from memory when possible: typing the answer, putting parts in order, or matching.",
-    "A miss empties the circles and the card comes back sooner. Using a hint doesn't fill a circle."]],
+    "A miss empties the circles and the card comes back sooner. Using a hint doesn't fill a circle.",
+    "At the top, First try is the share of cards you got right the first time you saw them. Overall counts every answer in the session, including the repeats, so you can compare the two. Answers with a hint don't count as right."]],
   ["mastery", "Mastery and spaced review", [
     "A card is mastered when all 3 circles are filled: right 3 times in a row without a hint.",
     "Mastered cards come back for review after about a week, then longer each time (16, 35, 90 and 180 days). One right answer keeps a card mastered; a miss empties its circles so you master it again. Cards you didn't finish come back tomorrow.",
@@ -5612,6 +5626,9 @@ const LEARN = [
   ["one", "One at a time", [
     "Asks each question once, in sets the size of Cards per session. Nothing repeats, there's no 3 in a row, and the mastery circles are hidden. At the end of a set you can review just the ones you missed, then go on to the next set.",
     "Each new set picks up where the last one stopped, until you've covered every checked question; then a new round starts in a new order. Your answers still count toward your progress and weak spots."]],
+  ["mix", "Mix and match", [
+    "On a subject's page, Mix and match has a slider for every topic, from 0 to 50 (or as many questions as the topic has). Set a topic to 0 to leave it out. \"Study this mix\" asks each picked question once, then lets you review the ones you missed. \"Quiz me on this mix\" makes a quiz from the same picks.",
+    "Questions you haven't mastered are picked first. Your sliders are saved for next time."]],
   ["pass", "Go through all", [
     "Asks every question in the checked subsections once, in random order, with the answer after each. Misses don't repeat; at the end you can go back over just the ones you missed. It doesn't change your mastery."]],
   ["quiz", "Quiz me", [
@@ -8015,6 +8032,7 @@ async function renderSubject() {
     const ub = btn("btn", "Update now", async () => { ub.disabled = true; ub.textContent = "Downloading…"; try { await installDeck(await fetchDeck(libEntry(sid))); toast("Updated. Your progress is kept."); } catch (e) { toast("Couldn't download it. Check your internet connection."); } renderSubject(); }); u.append(ub); m.append(u); }
   m.append(examPanel(sid, s, c));
   m.append(quizPanel(sid, s));
+  if (s.sections.length > 1) m.append(mixPanel(sid, s));
 
   const secs = el("div", "panel"); { const anyOpen = uiOpen.size > 0; const sh = el("div", "sechead"); const xa = btn("linkbtn small", anyOpen ? "Collapse all" : "Expand all", () => expandAllUI(s, !anyOpen)); xa.id = "expandall"; sh.append(el("h3", null, "Subsections"), xa); secs.append(sh); }
   const secBox = (sec, i) => {
@@ -8198,7 +8216,7 @@ function runShellHead(m) {
   const hd = el("div", "stats"); hd.id = "studystats";
   const add = (k, label, v) => { const sp = el("span"); if (k) { const i = el("i", "key"); i.style.background = k; sp.append(i); } sp.append(label + " ", Object.assign(el("b"), { textContent: v })); hd.append(sp); };
   if (R.study && R.seen) { const f = R.seen.length, open = Object.values(R.need).filter((x) => x > 0).length;
-    add("var(--accent)", "Done", `${done}/${n}`); add("var(--warn)", "To clear", open); add(null, "First try", f ? Math.round(R.ok / f * 100) + "%" : "–"); }
+    add("var(--accent)", "Done", `${done}/${n}`); add("var(--warn)", "To clear", open); add(null, "Overall", R.tot ? Math.round((R.rt || 0) / R.tot * 100) + "%" : "–"); add(null, "First try", f ? Math.round(R.ok / f * 100) + "%" : "–"); }
   else { add("var(--accent)", "Done", `${done}/${n}`); add("var(--warn)", "Missed", bad); add(null, "Accuracy", done ? Math.round(R.ok / done * 100) + "%" : "–"); }
   m.append(bar, hd);
 }
@@ -8248,7 +8266,7 @@ function runFinished(card) {
   d.append(el("h2", null, `You went through all ${n} questions`),
     el("p", "note", `${R.ok} right, ${bad} missed (${n ? Math.round(R.ok / n * 100) : 0}%). ${runScope(R)}.`));
   if (bad) d.append(btn("btn", `Go through the ${bad} you missed`, () => startRun(SID, null, [...new Set(R.miss)])));
-  d.append(btn(bad ? "btn ghost" : "btn", "Start a new pass", () => (R.label && R.pool ? startRun(SID, null, R.pool, R.label) : startRun(SID, R.missed ? null : R.sec))));
+  d.append(btn(bad ? "btn ghost" : "btn", R.mix ? "New mix, same sliders" : "Start a new pass", () => (R.mix ? startMix(SID) : R.label && R.pool ? startRun(SID, null, R.pool, R.label) : startRun(SID, R.missed ? null : R.sec))));
   d.append(btn("btn ghost", "Back to subject", () => go({ v: "subject", sid: SID })));
   { const bc = buddyCheer(bad ? (R.ok / Math.max(1, n) >= 0.8 ? buddyLine("done") : "Good effort! Let's go over the ones you missed.") : "Perfect pass! Every single one right."); if (bc) d.prepend(bc); }
   card.append(navRow(), d);
@@ -8940,12 +8958,12 @@ function useHint() {
 function studyPanel(sid) {
   const box = el("div", "studybox"); const R = S.run;
   const live = !!(R && Array.isArray(R.ids) && R.ids.length && !runDone(R) && (!R.study || R.seen));
-  const liveKind = !live ? null : R.study ? "three" : R.chunk ? "one" : "all";
+  const liveKind = !live ? null : R.study ? "three" : R.chunk ? "one" : R.mix ? "mix" : "all";
   let n = studyCount();
   const head = el("div", "qzcount"); const val = el("b", "qzval", String(n)); head.append(el("span", "small muted", "Cards per session"), val);
   const sl = el("input"); sl.type = "range"; sl.id = "stn"; sl.className = "qzslider"; sl.min = "5"; sl.max = "50"; sl.step = "5"; sl.value = String(n); sl.setAttribute("aria-label", "Cards per session");
-  const MODE = { one: "One at a time", three: "Three in a row", all: "Go through all" };
-  const lastMode = () => (MODE[prefs().lm] ? prefs().lm : "three");
+  const MODE = { one: "One at a time", three: "Three in a row", all: "Go through all", mix: "Mix and match" };
+  const lastMode = () => (["one", "three", "all"].includes(prefs().lm) ? prefs().lm : "three");
   const resume = () => { cur = null; go({ v: "study", sid, run: 1 }); };
   const startMode = (k) => { setPref("lm", k); if (k === "one") startChunk(sid, n); else if (k === "all") startRun(sid, null); else startStudy(sid, false, "mix"); };
   const pick = (k) => { if (live && liveKind === k) { setPref("lm", k); resume(); return; } if (live) guardStart(sid, "run", () => startMode(k), "Start " + MODE[k].toLowerCase()); else startMode(k); };
@@ -8971,7 +8989,9 @@ function studyFinished(card) {
   const n = R.seen ? R.seen.length : R.ids.length, ok = R.ok, f1 = (R.firstOk || []).length, r2 = R.r2ok || 0, wk = (R.weak || []).length;
   const sumr = el("div", "roundsum");
   const line = (k, v) => { const r = el("div", "rs"); r.append(el("span", null, k), el("b", null, v)); sumr.append(r); };
-  line("Right on the first try", `${ok} of ${n}`); line("Mastered (3 in a row)", `${(R.fixed || []).length} of ${n}`); if (R.weak && R.weak.length) line("Missed or hinted", String(wk));
+  const pc = (a, b) => (b ? ` (${Math.round(a / b * 100)}%)` : "");
+  line("Overall right", R.tot ? `${R.rt || 0} of ${R.tot}${pc(R.rt || 0, R.tot)}` : "–");
+  line("Right on the first try", `${ok} of ${n}${pc(ok, n)}`); line("Mastered (3 in a row)", `${(R.fixed || []).length} of ${n}`); if (R.weak && R.weak.length) line("Missed or hinted", String(wk));
   d.append(el("h2", null, "Session complete"), sumr);
   const left = sessionPlan().ids.length;
   const fresh = sessionPlan(null, "new").ids.length;
@@ -9015,6 +9035,7 @@ function runAfter(c, ok) {
   if (!R.study || !R.seen) { if (ok) R.ok++; else R.miss.push(id); persist(); c.note = ""; return; }
   R.weak = R.weak || []; R.fixed = R.fixed || [];
   const clean = ok && !c.hinted, s = S.it[id] || {};
+  R.tot = (R.tot || 0) + 1; if (clean) R.rt = (R.rt || 0) + 1;
   if (!R.seen.includes(id)) { R.seen.push(id); if (clean) R.ok++; }
   if (!clean && !R.weak.includes(id)) R.weak.push(id);
   if (!ok) R.miss.push(id);
@@ -9769,7 +9790,7 @@ function startQuiz(sid, sec) {
 }
 function pauseQuiz() { if (!QZ || QZ.paused) return; QZ.elapsed = qzElapsed(); QZ.paused = true; QZ.runSince = null; saveQZ(); renderQuiz(); }
 function resumeQuiz() { if (!QZ) return; QZ.paused = false; QZ.runSince = Date.now(); saveQZ(); renderQuiz(); }
-function quizScope(q) { return q.sec ? secName(q.sec) : "Whole subject"; }
+function quizScope(q) { return q.label || (q.sec ? secName(q.sec) : "Whole subject"); }
 
 async function renderQuiz() {
   const sid = route.sid; const s = subjects[sid]; if (!s) { go({ v: "home" }); return; }
@@ -9880,6 +9901,71 @@ function renderResults() {
   m.append(btn("btn ghost big", "Back to subject", () => go({ v: "subject", sid: QZ.sid })));
 }
 function isRight(k) { return gradeAns(QZ.items[k].q, QZ.ans[k]); }
+// ================= Mix and match: choose how many questions (0-50) from each topic =================
+// S.mix = { sectionId: count }. Studying the mix asks each picked question once (like Go through all); misses can be reviewed at the end.
+const mixOpen = new Set();
+function mixGet() { return S.mix && typeof S.mix === "object" ? S.mix : (S.mix = {}); }
+function mixPick() {
+  const M = mixGet(); const s = subjects[SID]; const out = [];
+  for (const sec of s.sections) {
+    const k = +M[sec.id] || 0; if (!k) continue;
+    const pool = quizPool(sec.id); const notYet = shuffle(pool.filter((id) => !(st(id) && st(id).m))), done = shuffle(pool.filter((id) => st(id) && st(id).m));
+    out.push(...notYet.concat(done).slice(0, k));
+  }
+  return out;
+}
+function startMix(sid) {
+  const ids = mixPick(); if (!ids.length) { toast("Move a slider above 0 to pick questions."); return; }
+  S.run = { ids: shuffle(ids), i: 0, ok: 0, miss: [], sec: null, missed: false, label: "Mix and match", mix: 1, pool: ids.slice(), at: Date.now() };
+  persist(); cur = null; go({ v: "study", sid, run: 1 });
+}
+function quizMix(sid) {
+  const pick = shuffle(mixPick()); if (!pick.length) { toast("Move a slider above 0 to pick questions."); return; }
+  QZ = { sid, sec: null, label: "Mix and match", items: pick.map((id) => ({ id, q: build(ITEMS.get(id), Math.random() < 0.5, null) })), ans: pick.map(() => []), i: 0, elapsed: 0, runSince: Date.now(), paused: false, done: false, limit: prefs().qzt === "down" ? pick.length * 60000 : 0 };
+  qzConfirm = false; saveQZ(); go({ v: "quiz", sid });
+}
+function mixPanel(sid, s) {
+  const p = el("div", "panel mixp"); p.id = "mixpanel"; p.append(el("h3", null, "Mix and match"));
+  const M = mixGet(); const avail = {}; for (const sec of s.sections) avail[sec.id] = Math.min(50, quizPool(sec.id).length);
+  const got = (id) => Math.min(+M[id] || 0, avail[id]);
+  const tot = el("div", "mixtot"); const tv = el("b", "qzval", "0"); tot.append(el("span", "small muted", "Questions in your mix"), tv); p.append(tot);
+  const redraw = () => { const np = mixPanel(sid, s); p.replaceWith(np); };
+  const sums = [];
+  const row = (sec) => {
+    const a = avail[sec.id]; const r = el("div", "mixrow");
+    const v = el("b", "mixv"); v.append(String(got(sec.id))); const sm = el("small", null, ` / ${a}`); v.append(sm);
+    const top = el("div", "mixtop"); top.append(el("span", "mixn", sec.name), v);
+    const sl = el("input"); sl.type = "range"; sl.className = "qzslider"; sl.min = "0"; sl.max = String(a || 1); sl.step = "1"; sl.value = String(got(sec.id)); sl.disabled = !a; sl.setAttribute("aria-label", "How many from " + sec.name); sl.id = "mix-" + sec.id;
+    const paint = () => sl.style.setProperty("--p", (a ? +sl.value / a * 100 : 0) + "%");
+    sl.addEventListener("input", () => { M[sec.id] = +sl.value; v.firstChild.textContent = sl.value; paint(); sync(); });
+    sl.addEventListener("change", () => persist());
+    paint(); r.append(top, sl); return r;
+  };
+  const groups = (s.groups || []).filter((g) => s.sections.some((x) => x.group === g.id));
+  const rest = s.sections.filter((x) => !x.group || !groups.some((g) => g.id === x.group));
+  const blocks = groups.map((g) => ({ id: g.id, name: g.name, secs: s.sections.filter((x) => x.group === g.id) }));
+  if (rest.length) blocks.push({ id: "_other", name: groups.length ? "Other" : "Topics", secs: rest });
+  for (const b of blocks) {
+    const open = mixOpen.has(b.id) || blocks.length === 1; const g = el("div", "mixg");
+    const head = rowToggle("mxg-" + b.id, b.name, "", open, () => { mixOpen.has(b.id) ? mixOpen.delete(b.id) : mixOpen.add(b.id); redraw(); });
+    sums.push([head.querySelector(".num"), b.secs]); g.append(head);
+    if (open) { const body = el("div", "mixbody"); b.secs.forEach((sec) => body.append(row(sec))); g.append(body); }
+    p.append(g);
+  }
+  const acts = el("div", "mixacts");
+  const go1 = btn("btn big", "", () => guardStart(sid, "run", () => startMix(sid), "Start this mix")); go1.id = "mixstudy";
+  const go2 = btn("btn ghost big", "", () => guardStart(sid, "quiz", () => quizMix(sid), "Start a quiz on this mix")); go2.id = "mixquiz";
+  const clr = btn("linkbtn small", "Set every topic to 0", () => { for (const k of Object.keys(M)) delete M[k]; persist(); redraw(); });
+  acts.append(go1, go2, clr); p.append(acts);
+  function sync() {
+    let t = 0; for (const sec of s.sections) t += got(sec.id);
+    tv.textContent = String(t);
+    for (const [num, secs] of sums) { const k = secs.reduce((n, x) => n + got(x.id), 0); num.textContent = k ? String(k) : "0"; }
+    go1.textContent = t ? `Study this mix · ${t} question${t === 1 ? "" : "s"}` : "Study this mix"; go1.disabled = !t;
+    go2.textContent = t ? `Quiz me on this mix · ${t}` : "Quiz me on this mix"; go2.disabled = !t;
+  }
+  sync(); return p;
+}
 function quizPanel(sid, s) {
   const p = el("div", "panel"); const q = (!QZ || QZ.sid !== sid) ? loadQZ(sid) : QZ;
   const pool = quizPool(null).length;
