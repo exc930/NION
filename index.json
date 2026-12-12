@@ -85,9 +85,18 @@
    "id": "ati",
    "name": "ATI",
    "file": "ati.json",
-   "version": 10,
-   "count": 2059,
+   "version": 11,
+   "count": 2240,
    "desc": "Nursing Math Basics · Medical Terminology · Word lists · Anatomy & Physiology",
+   "auto": true
+  },
+  {
+   "id": "atipdf",
+   "name": "ATI PDFs",
+   "file": "atipdf.json",
+   "version": 1,
+   "count": 1814,
+   "desc": "Your ATI PDFs · lab tests, diseases, prefixes, root words, suffixes and abbreviations",
    "auto": true
   }
  ]
